@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aspirasi OSIS</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+    position:relative;
+    background:linear-gradient(to bottom,#ffffff 0%,#eef5ff 55%,#dce9ff 100%);
+}
+
+/* GRID */
+.grid{
+    position:absolute;
+    width:150%;
+    height:150%;
+    left:-25%;
+    top:-25%;
+    background-image:
+        linear-gradient(rgba(110,150,255,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,150,255,.12) 1px, transparent 1px);
+    background-size:60px 60px;
+    transform:rotate(-5deg);
+}
+
+/* GLOW */
+.glow{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(120px);
+}
+
+.glow1{
+    width:450px;
+    height:450px;
+    background:#88c0ff;
+    left:-150px;
+    bottom:-150px;
+    opacity:.4;
+}
+
+.glow2{
+    width:350px;
+    height:350px;
+    background:#8bbdff;
+    right:-100px;
+    bottom:-100px;
+    opacity:.35;
+}
+
+/* CARD */
+.card{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:430px;
+    padding:35px;
+    border-radius:35px;
+    background:rgba(255,255,255,.18);
+    backdrop-filter:blur(25px);
+    border:1px solid rgba(255,255,255,.4);
+    box-shadow:0 20px 40px rgba(0,0,0,.08);
+    z-index:5;
+}
+
+.logo{
+    width:80px;
+    display:block;
+    margin:0 auto 15px;
+}
+
+h1{
+    text-align:center;
+    color:#4d74ff;
+    margin-bottom:8px;
+}
+
+p{
+    text-align:center;
+    color:#667;
+    margin-bottom:25px;
+}
+
+select,textarea{
+    width:100%;
+    border:none;
+    outline:none;
+    background:rgba(255,255,255,.55);
+    border-radius:18px;
+    padding:15px;
+    margin-bottom:18px;
+    font-size:15px;
+}
+
+textarea{
+    height:150px;
+    resize:none;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#7ca9ff,#4d74ff);
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* LOADING */
+.loading{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.15);
+    z-index:10;
+}
+
+.spinner{
+    width:60px;
+    height:60px;
+    border:6px solid rgba(255,255,255,.4);
+    border-top:6px solid #4d74ff;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+    0%{transform:rotate(0);}
+    100%{transform:rotate(360deg);}
+}
+
+/* NOTIF */
+.notif{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.2);
+    z-index:20;
+}
+
+.box{
+    width:320px;
+    padding:30px;
+    border-radius:25px;
+    background:rgba(255,255,255,.25);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.4);
+    text-align:center;
+    animation:pop .25s ease;
+}
+
+.box img{
+    width:70px;
+    margin-bottom:15px;
+}
+
+.box h2{
+    color:#4d74ff;
+    font-size:18px;
+    margin-bottom:8px;
+}
+
+.box small{
+    color:#555;
+}
+
+@keyframes pop{
+    from{transform:scale(.7);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="grid"></div>
+<div class="glow glow1"></div>
+<div class="glow glow2"></div>
+
+<!-- AUDIO -->
+<audio id="dingSound" src="ding.mp3" preload="auto"></audio>
+
+<!-- FORM -->
+<div class="card" id="form">
+    <img src="bn.png" class="logo">
+
+    <h1>Aspirasi OSIS</h1>
+    <p>Sampaikan saran dan keluhanmu</p>
+
+    <select id="kategori">
+        <option value="" disabled selected hidden>Pilih kategori</option>
+        <option value="Saran">Saran</option>
+        <option value="Keluhan">Keluhan</option>
+    </select>
+
+    <textarea id="pesan" placeholder="Tulis pesan..."></textarea>
+
+    <button onclick="kirim()">Kirim</button>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+    <div class="spinner"></div>
+</div>
+
+<!-- NOTIF -->
+<div class="notif" id="notif">
+    <div class="box">
+        <img src="bn.png">
+        <h2 id="judul">Berhasil dikirim</h2>
+        <small id="isi"></small>
+    </div>
+</div>
+
+<script>
+function kirim(){
+    const kategori = document.getElementById("kategori").value;
+    const pesan = document.getElementById("pesan").value;
+
+    if(!kategori || !pesan){
+        alert("Isi dulu semuanya!");
+        return;
+    }
+
+    document.getElementById("loading").style.display = "flex";
+
+    setTimeout(()=>{
+
+        document.getElementById("loading").style.display = "none";
+
+        // 🔔 sound ding
+        const sound = document.getElementById("dingSound");
+        sound.currentTime = 0;
+        sound.play();
+
+        document.getElementById("form").style.display = "none";
+        document.getElementById("notif").style.display = "flex";
+
+        document.getElementById("judul").innerText =
+            kategori + " berhasil dikirim";
+        document.getElementById("isi").innerText = pesan;
+
+        setTimeout(()=>{
+            document.getElementById("notif").style.display = "none";
+            document.getElementById("form").style.display = "block";
+            document.getElementById("kategori").selectedIndex = 0;
+            document.getElementById("pesan").value = "";
+        },2000);
+
+    },2000);
+}
+</script>
+
+</body>
+</html>
